@@ -4,24 +4,94 @@ import { Subject, takeUntil } from 'rxjs';
 import { CryptoBar, CryptoBarsParams } from '../../models/crypto-bar.interface';
 import { JsonPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AgGridAngular } from 'ag-grid-angular';
+import type { ColDef } from 'ag-grid-community';
+import { ChartConstructorType, HighchartsChartComponent, providePartialHighcharts } from 'highcharts-angular';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
     FormsModule,
-    JsonPipe
+    AgGridAngular,
+    HighchartsChartComponent,
   ],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  styleUrl: './dashboard.css',
+  providers: [
+      providePartialHighcharts({ 
+      modules: () => {
+        return [
+          import('highcharts/esm/modules/stock'),
+        ]
+      }
+    })
+  ]
 })
 export class Dashboard {
 constructor(private cryptoService: CryptoService) {}
   private destroy$ = new Subject<void>();
 
+  // Grid 
+  columnDefs: ColDef[] = [
+    { 
+      field: 't', 
+      headerName: 'Time', 
+      flex: 1,
+      minWidth: 180,
+      valueFormatter: params => new Date(params.value).toLocaleString(),
+      headerClass: 'ag-header-left'
+    },
+    { 
+      field: 'o', 
+      headerName: 'Open', 
+      flex: 1,
+      minWidth: 120,
+      type: 'numericColumn',
+      valueFormatter: params => '$' + parseFloat(params.value).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      headerClass: 'ag-header-left'
+    },
+    { 
+      field: 'h', 
+      headerName: 'High', 
+      flex: 1,
+      minWidth: 120,
+      type: 'numericColumn',
+      valueFormatter: params => '$' + parseFloat(params.value).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      headerClass: 'ag-header-left'
+    },
+    { 
+      field: 'l', 
+      headerName: 'Low', 
+      flex: 1,
+      minWidth: 120,
+      type: 'numericColumn',
+      valueFormatter: params => '$' + parseFloat(params.value).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      headerClass: 'ag-header-left'
+    },
+    { 
+      field: 'c', 
+      headerName: 'Close', 
+      flex: 1,
+      minWidth: 120,
+      type: 'numericColumn',
+      valueFormatter: params => '$' + parseFloat(params.value).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}),
+      headerClass: 'ag-header-left'
+    }
+  ];
+
+  defaultColDef: ColDef = {
+    sortable: true,
+    filter: true,
+    resizable: true
+  };
+
   // Chart
   // Highcharts: typeof Highcharts = Highcharts;
   // chartOptions: Highcharts.Options = {};
+  chartConstructor: ChartConstructorType = 'chart';
+  chartOptions: Highcharts.Options = {
 
+  }
   // Data
   cryptoBars: CryptoBar[] = [];
   loading = false;
@@ -32,15 +102,16 @@ constructor(private cryptoService: CryptoService) {}
 
   // Parameters
   selectedSymbol = 'BTC/USDT';
-  selectedTimeframe = '5Min';
+  selectedTimeframe = '1Hour';
   startDate = this.getTodayStart();
   endDate = this.getNow();
+
   ngOnInit() {
     this.cryptoService.cryptoBars$
       .pipe(takeUntil(this.destroy$))
       .subscribe(bars => {
         this.cryptoBars = bars;
-        // this.updateChart();
+        this.updateChart();
       });
 
     this.cryptoService.loading$
@@ -76,6 +147,65 @@ constructor(private cryptoService: CryptoService) {}
     };
 
     this.cryptoService.getCryptoBars(params);
+  }
+
+  updateChart() {
+    if (this.cryptoBars.length === 0) {
+      this.chartOptions = {};
+      return;
+    }
+
+    const ohlcData = this.cryptoBars.map(bar => [
+      new Date(bar.t).getTime(),
+      bar.o,
+      bar.h,
+      bar.l,
+      bar.c
+    ]);
+
+    this.chartOptions = {
+      rangeSelector: {
+        selected: 1
+      },
+      title: {
+        text: `${this.selectedSymbol} Price Chart`,
+        style: {
+          color: '#374151'
+        }
+      },
+      chart: {
+        backgroundColor: '#ffffff',
+        style: {
+          fontFamily: 'Inter, sans-serif'
+        }
+      },
+      yAxis: {
+        labels: {
+          align: 'right',
+          x: -3,
+          style: {
+            color: '#374151'
+          }
+        },
+        title: {
+          text: 'Price'
+        },
+        lineWidth: 2
+      },
+      tooltip: {
+        split: true
+      },
+      series: [{
+        type: 'candlestick',
+        name: this.selectedSymbol,
+        data: ohlcData,
+        color: '#ef4444', // Down color (red)
+        upColor: '#10b981', // Up color (emerald)
+        lineColor: '#ef4444', // Down border color
+        upLineColor: '#10b981' // Up border color
+      }]
+    };
+    
   }
 
   private getTodayStart(): string {

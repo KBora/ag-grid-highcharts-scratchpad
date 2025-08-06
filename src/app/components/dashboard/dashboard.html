@@ -1,5 +1,5 @@
 <div class="dashboard-container">
-    <h1>Crypto Dashboard</h1>
+    <h1>ag-grid highcharts scratchpad</h1>
 
     <!-- Controls -->
     <div class="controls">
@@ -37,10 +37,10 @@
     <!-- View Toggle -->
     <div class="view-toggle">
         <button [class.active]="currentView === 'table'" (click)="currentView = 'table'" class="toggle-btn">
-            Table View
+            TABLE VIEW
         </button>
         <button [class.active]="currentView === 'chart'" (click)="currentView = 'chart'" class="toggle-btn">
-            Chart View
+            CHART VIEW
         </button>
     </div>
 
@@ -62,7 +62,7 @@
     <!-- Table View -->
     @if (currentView === 'table' && cryptoBars.length > 0) {
     <div class="table-container">
-        <!-- <ag-grid-angular
+        <ag-grid-angular
           class="ag-theme-alpine"
           [rowData]="cryptoBars"
           [columnDefs]="columnDefs"
@@ -70,20 +70,19 @@
           [pagination]="true"
           [paginationPageSize]="50"
           domLayout="autoHeight">
-        </ag-grid-angular> -->
-        {{ cryptoBars | json }}
+        </ag-grid-angular>
     </div>
     }
 
     <!-- Chart View -->
     @if (currentView === 'chart' && cryptoBars.length > 0) {
     <div class="chart-container">
-        <!-- <highcharts-chart
-          [Highcharts]="Highcharts"
+        <highcharts-chart
+          [constructorType]="chartConstructor"
           [options]="chartOptions"
           [oneToOne]="true"
           style="width: 100%; height: 500px;">
-        </highcharts-chart> -->
+        </highcharts-chart>
     </div>
     }
 
