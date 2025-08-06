@@ -154,7 +154,6 @@ highcharts-chart {
   height: 500px;
   box-sizing: border-box;
 }
-    }
 
     .loading, .error, .no-data {
       text-align: center;
