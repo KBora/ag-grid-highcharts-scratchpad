@@ -1,0 +1,96 @@
+<div class="dashboard-container">
+    <h1>Crypto Dashboard</h1>
+
+    <!-- Controls -->
+    <div class="controls">
+        <div class="control-group">
+            <label for="symbol">Symbol:</label>
+            <select id="symbol" [(ngModel)]="selectedSymbol" (change)="onParameterChange()">
+                <option value="BTC/USDT">BTC/USDT</option>
+                <option value="ETH/USDT">ETH/USDT</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="timeframe">Timeframe:</label>
+            <select id="timeframe" [(ngModel)]="selectedTimeframe" (change)="onParameterChange()">
+                <option value="5Min">5 Minutes</option>
+                <option value="1Hour">1 Hour</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="startDate">Start Date:</label>
+            <input type="datetime-local" id="startDate" [(ngModel)]="startDate" (change)="onParameterChange()">
+        </div>
+
+        <div class="control-group">
+            <label for="endDate">End Date:</label>
+            <input type="datetime-local" id="endDate" [(ngModel)]="endDate" (change)="onParameterChange()">
+        </div>
+
+        <button (click)="loadData()" [disabled]="loading" class="load-btn">
+            {{ loading ? 'Loading...' : 'Load Data' }}
+        </button>
+    </div>
+
+    <!-- View Toggle -->
+    <div class="view-toggle">
+        <button [class.active]="currentView === 'table'" (click)="currentView = 'table'" class="toggle-btn">
+            Table View
+        </button>
+        <button [class.active]="currentView === 'chart'" (click)="currentView = 'chart'" class="toggle-btn">
+            Chart View
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    @if (loading) {
+    <div class="loading">
+        Loading crypto data...
+    </div>
+    }
+
+    <!-- Error State -->
+    @if (error) {
+    <div class="error">
+        Error: {{ error }}
+    </div>
+    }
+
+
+    <!-- Table View -->
+    @if (currentView === 'table' && cryptoBars.length > 0) {
+    <div class="table-container">
+        <!-- <ag-grid-angular
+          class="ag-theme-alpine"
+          [rowData]="cryptoBars"
+          [columnDefs]="columnDefs"
+          [defaultColDef]="defaultColDef"
+          [pagination]="true"
+          [paginationPageSize]="50"
+          domLayout="autoHeight">
+        </ag-grid-angular> -->
+        {{ cryptoBars | json }}
+    </div>
+    }
+
+    <!-- Chart View -->
+    @if (currentView === 'chart' && cryptoBars.length > 0) {
+    <div class="chart-container">
+        <!-- <highcharts-chart
+          [Highcharts]="Highcharts"
+          [options]="chartOptions"
+          [oneToOne]="true"
+          style="width: 100%; height: 500px;">
+        </highcharts-chart> -->
+    </div>
+    }
+
+    <!-- No Data State -->
+    @if (!loading && !error && cryptoBars.length === 0) {
+    <div class="no-data">
+        No data available. Please load data using the controls above.
+    </div>
+    }
+</div>
